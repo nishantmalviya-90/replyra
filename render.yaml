@@ -4,6 +4,8 @@ services:
     name: replyra
     runtime: node
     plan: free
+    # Closest region to India. The Neon database should be in Singapore too
+    region: singapore
     buildCommand: npm ci --include=dev && npm run build
     startCommand: npm start
     healthCheckPath: /api/health
