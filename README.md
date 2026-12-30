@@ -2,6 +2,8 @@
 
 A full-stack support desk. An AI assistant answers simple questions from the help articles. Everything else is sorted by team, priority and deadline, and reaches a person with a draft reply ready.
 
+**Live website: [replyra.onrender.com](https://replyra.onrender.com)**. Open it and pick a demo account, no sign-up needed. It runs on free hosting, so the first visit after a quiet period takes about a minute to load.
+
 ![Landing page](docs/landing.png)
 
 | Agent view | Reports |
