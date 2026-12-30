@@ -1,0 +1,65 @@
+/*
+ * Every color of the website lives in this file. Theme: Terracotta and cream.
+ * Components use names such as bg-surface or text-muted, so changing a value here changes it everywhere.
+ */
+:root {
+  color-scheme: light;
+  --page: #fbf6ee;
+  --surface: #ffffff;
+  --sunk: #f4e5da;
+  --ink: #2b211c;
+  --muted: #635b55;
+  --line: #dcd6ce;
+  --brand: #b24a2a;
+  --brand-strong: #8e3b22;
+  --on-brand: #ffffff;
+  --brand-soft: #f7ebe8;
+  --mark: #f0c9a8;
+  --on-mark: #2b211c;
+  --hero: #6e2812;
+  --glow-1: #c65a32;
+  --glow-2: #8f2f4a;
+  --urgent: #b91c3c;
+  --urgent-soft: #ffe4e8;
+  --high: #8a5200;
+  --high-soft: #fff0cf;
+  --good: #14703f;
+  --good-soft: #dcf5e6;
+  --chart-1: #b24a2a;
+  --chart-2: #2a6fb8;
+  --paper-ink: #2b211c;
+  --paper-brand: #b24a2a;
+  --paper-soft: #f6eae0;
+  --paper-muted: #635b55;
+  /* One color per team, used for its icon everywhere */
+  --billing: #8a5200;   --billing-soft: #fff0cf;
+  --technical: #1c5fae; --technical-soft: #e2effc;
+  --account: #6a3fc0;   --account-soft: #efe7fd;
+  --orders: #a13a14;    --orders-soft: #ffe8df;
+  --general: var(--brand); --general-soft: var(--brand-soft);
+}
+.dark {
+  color-scheme: dark;
+  --page: #1d1613;
+  --surface: #34241d;
+  --sunk: #4f2c20;
+  --ink: #fbf6ee;
+  --muted: #c3bcb5;
+  --line: #544741;
+  --brand: #dfb3a6;
+  --brand-strong: #e9ccc3;
+  --on-brand: #1d1613;
+  --brand-soft: #613122;
+  --urgent: #ffa3b1;
+  --urgent-soft: #4d2432;
+  --high: #ffcf70;
+  --high-soft: #453a1b;
+  --good: #83e0aa;
+  --good-soft: #17483a;
+  --chart-1: #d4683f;
+  --chart-2: #4a8fd6;
+  --billing: #ffcf70;   --billing-soft: #453a1b;
+  --technical: #9ccbff; --technical-soft: #1b3e60;
+  --account: #cdb5ff;   --account-soft: #3a3163;
+  --orders: #ffb199;    --orders-soft: #51302a;
+}
