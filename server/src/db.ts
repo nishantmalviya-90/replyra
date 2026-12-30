@@ -18,7 +18,7 @@ let database: Database;
 
 /** Real Postgres, used when DATABASE_URL is set. */
 function connectPostgres(url: string): Database {
-  const pool = new pg.Pool({ connectionString: url, max: 10 });
+  const pool = new pg.Pool({ connectionString: url, max: 10, connectionTimeoutMillis: 15_000 });
   // Hosted databases close idle connections. Without this handler that would crash the server.
   pool.on('error', (err) => console.error('Idle database connection closed:', err.message));
 
@@ -26,16 +26,23 @@ function connectPostgres(url: string): Database {
     query: (sql, params) => pool.query(sql, params) as any,
     async transaction(work) {
       const client = await pool.connect();
+      // The pool stops watching a client while we use it. If the connection drops here, the next query
+      // fails and the caller sees that error. Without this handler the whole server would crash instead.
+      let lost: Error | undefined;
+      const onError = (err: Error) => { lost = err; };
+      client.on('error', onError);
       try {
         await client.query('BEGIN');
         const result = await work(client as any);
         await client.query('COMMIT');
         return result;
       } catch (err) {
-        await client.query('ROLLBACK');
+        // On a dead connection ROLLBACK fails too. The database has already undone the work, so keep the first error.
+        await client.query('ROLLBACK').catch((rollbackErr: Error) => { lost ??= rollbackErr; });
         throw err;
       } finally {
-        client.release();
+        client.off('error', onError);
+        client.release(lost); // a broken connection is thrown away, not reused
       }
     },
   };
@@ -52,6 +59,20 @@ async function connectLocal(dataDir?: string): Promise<Database> {
   };
 }
 
+/** A sleeping cloud database can miss the first attempt, so the server tries a few times before giving up. */
+async function waitForDatabase() {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      await database.query('SELECT 1');
+      return;
+    } catch (err) {
+      if (attempt === 5) throw err;
+      console.warn(`Database is not ready (attempt ${attempt}):`, (err as Error).message);
+      await new Promise((resolve) => setTimeout(resolve, attempt * 1000));
+    }
+  }
+}
+
 export async function initDb(options: { inMemory?: boolean } = {}) {
   if (options.inMemory) {
     database = await connectLocal();
@@ -61,6 +82,7 @@ export async function initDb(options: { inMemory?: boolean } = {}) {
     database = await connectLocal(path.join(serverDir, '.data'));
   }
 
+  await waitForDatabase();
   const schema = fs.readFileSync(path.join(serverDir, 'db', 'schema.sql'), 'utf8');
   const statements = schema
     .replace(/^\s*--.*$/gm, '')

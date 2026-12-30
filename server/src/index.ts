@@ -15,6 +15,9 @@ await refreshDemoData();
 setInterval(() => refreshDemoData().catch((err) => console.error('Demo refresh failed:', err)), 60 * 60 * 1000).unref();
 
 const server = createServer(createApp());
+// The host's proxy reuses connections. Node closes idle ones after 5 seconds, which can surface as a 502 error.
+server.keepAliveTimeout = 120_000;
+server.headersTimeout = 125_000;
 startRealtime(server);
 server.listen(config.port, () => {
   console.log(`API ready on http://localhost:${config.port}`);

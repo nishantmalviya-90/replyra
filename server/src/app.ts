@@ -6,7 +6,6 @@ import express from 'express';
 import helmet from 'helmet';
 import { z } from 'zod';
 import { config, rootDir } from './config.ts';
-import { db } from './db.ts';
 import { errorHandler, HttpError } from './middleware/errors.ts';
 import { aiLimiter } from './middleware/limits.ts';
 import { articlesRouter } from './routes/articles.ts';
@@ -27,8 +26,9 @@ export function createApp() {
   app.use(express.json({ limit: '50kb' }));
   app.use(cookieParser());
 
-  app.get('/api/health', async (_req, res) => {
-    await db.query('SELECT 1');
+  // The host calls this every few seconds and restarts the server when it fails. It does not ask the database,
+  // so a short database problem cannot cause a restart, and a free database is allowed to sleep.
+  app.get('/api/health', (_req, res) => {
     res.json({ ok: true, ai: config.geminiKey ? 'gemini' : 'rules' });
   });
 
