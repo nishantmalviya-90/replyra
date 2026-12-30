@@ -42,6 +42,12 @@ export function useLiveUpdates(): boolean {
       // The server ends the connection when our role changes, so join again with the new role
       if (reason === 'io server disconnect') live.connect();
     });
+    // Socket.IO retries lost connections by itself, but not when the server's login check failed.
+    // That also happens if the database is briefly unavailable, so try again.
+    let retry: ReturnType<typeof setTimeout>;
+    live.on('connect_error', (err) => {
+      if (!live.active && err.message !== 'unauthorized') retry = setTimeout(() => live.connect(), 3000);
+    });
     live.on('typing', (typing: Typing) => typingListeners.forEach((listener) => listener(typing)));
     live.on('ticket:changed', (change: Change) => {
       queryClient.invalidateQueries({ queryKey: ['tickets'] });
@@ -55,6 +61,7 @@ export function useLiveUpdates(): boolean {
       showToast(`${text}: ${change.subject}`, { to: `/app/tickets/${change.ticketId}` });
     });
     return () => {
+      clearTimeout(retry);
       live.disconnect();
     };
   }, [userId, customer, queryClient, showToast]);
